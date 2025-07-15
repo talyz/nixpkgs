@@ -3,44 +3,44 @@
 , callPackage
 , buildPythonPackage
 , fetchPypi
+, rustPlatform
 , cargo
-, cffi
 , cryptography-vectors ? (callPackage ./vectors.nix { })
-, hypothesis
-, iso8601
-, isPyPy
-, libiconv
-, libxcrypt
+, rustc
+, setuptoolsRustBuildHook
 , openssl
+, Security
+, isPyPy
+, cffi
 , pkg-config
-, pretend
-, py
 , pytestCheckHook
 , pytest-subtests
 , pythonOlder
+, pretend
+, libiconv
+, libxcrypt
+, iso8601
+, py
 , pytz
-, rustc
-, rustPlatform
-, Security
-, setuptoolsRustBuildHook
+, hypothesis
 }:
 
 buildPythonPackage rec {
   pname = "cryptography";
-  version = "41.0.1"; # Also update the hash in vectors.nix
-  format = "pyproject";
-  disabled = pythonOlder "3.7";
+  version = "40.0.1"; # Also update the hash in vectors.nix
+  format = "setuptools";
+  disabled = pythonOlder "3.6";
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-00V5CFQB0/SXYtL31mNNa2wq4SQiAuhg9NJrBG46EAY=";
+    hash = "sha256-KAPy+LHpX2FEGZJsfm9V2CivxhTKXtYVQ4d65mjMNHI=";
   };
 
   cargoDeps = rustPlatform.fetchCargoTarball {
     inherit src;
     sourceRoot = "${pname}-${version}/${cargoRoot}";
     name = "${pname}-${version}";
-    hash = "sha256-38q81vRf8QHR8lFRM2KbH7Ng5nY7nmtWRMoPWS9VO/U=";
+    hash = "sha256-gFfDTc2QWBWHBCycVH1dYlCsWQMVcRZfOBIau+njtDU=";
   };
 
   postPatch = ''
@@ -98,6 +98,8 @@ buildPythonPackage rec {
       Cryptography includes both high level recipes and low level interfaces to
       common cryptographic algorithms such as symmetric ciphers, message
       digests, and key derivation functions.
+      Our goal is for it to be your "cryptographic standard library". It
+      supports Python 2.7, Python 3.5+, and PyPy 5.4+.
     '';
     homepage = "https://github.com/pyca/cryptography";
     changelog = "https://cryptography.io/en/latest/changelog/#v"
