@@ -13,7 +13,10 @@ in
   port = 9558;
 
   serviceOpts = {
+    wants = [ "dbus.service" ];
+    after = [ "dbus.service" ];
     serviceConfig = {
+      DynamicUser = false;
       ExecStart = ''
         ${pkgs.prometheus-systemd-exporter}/bin/systemd_exporter \
           --web.listen-address ${cfg.listenAddress}:${toString cfg.port} ${concatStringsSep " " cfg.extraFlags}
