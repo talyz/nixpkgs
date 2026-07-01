@@ -175,7 +175,7 @@ lib.makeScope pkgs.newScope (
             ${postPhpize}
 
             ${lib.concatMapStringsSep "\n" (
-              dep: "mkdir -p ext; ln -s ${dep.dev}/include ext/${dep.extensionName}"
+              dep: "mkdir -p ext; ln -s ${dep.dev}/include/ext/${dep.extensionName} ext/${dep.extensionName}"
             ) internalDeps}
           '';
 
@@ -190,13 +190,13 @@ lib.makeScope pkgs.newScope (
             runHook preInstall
 
             mkdir -p $out/lib/php/extensions
-            cp modules/${extName}.so $out/lib/php/extensions/${extName}.so
-            mkdir -p $dev/include
+            cp modules/${name}.so $out/lib/php/extensions/${name}.so
+            mkdir -p $dev/include/ext/${name}
             ${rsync}/bin/rsync -r --filter="+ */" \
                                   --filter="+ *.h" \
                                   --filter="- *" \
                                   --prune-empty-dirs \
-                                  . $dev/include/
+                                  . $dev/include/ext/${name}
 
             runHook postInstall
           '';
