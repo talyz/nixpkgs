@@ -1404,6 +1404,7 @@
   ./services/networking/softether.nix
   ./services/networking/soju.nix
   ./services/networking/solanum.nix
+  ./services/networking/soketi.nix
   ./services/networking/spacecookie.nix
   ./services/networking/speedify.nix
   ./services/networking/spiped.nix

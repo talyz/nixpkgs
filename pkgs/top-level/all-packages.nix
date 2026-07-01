@@ -3082,6 +3082,8 @@ with pkgs;
     isDesktopVariant = true;
   };
 
+  soketi = callPackage ../servers/soketi { };
+
   stm32loader = with python3Packages; toPythonApplication stm32loader;
 
   solc-select = with python3Packages; toPythonApplication solc-select;
