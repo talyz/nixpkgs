@@ -331,7 +331,7 @@ in
             };
           };
 
-          elasticsearch = {
+          opensearch = {
             hosts = lib.mkOption {
               default = [ ];
               type = with lib.types; listOf str;
@@ -427,7 +427,16 @@ in
 
     services.dovecot2 = lib.mkIf cfg.provision.localMail.enable {
       enable = true;
-      protocols = [ "imap" ];
+      package = pkgs.dovecot;
+      enablePAM = true;
+      settings = {
+        dovecot_config_version = lib.mkDefault "2.4.3";
+        dovecot_storage_version = lib.mkDefault "2.4.3";
+        protocols.imap = true;
+        mail_driver = lib.mkDefault "maildir";
+        mail_path = lib.mkDefault "${config.services.postfix.settings.main.mail_spool_directory}/%{user}";
+        "local localhost".ssl = false;
+      };
     };
 
     services.postfix = lib.mkIf cfg.provision.localMail.enable {
@@ -443,6 +452,7 @@ in
       declarativePlugins =
         with pkgs.grafanaPlugins;
         lib.mkIf cfg.provision.grafana.dashboard [
+          grafana-opensearch-datasource
           grafana-worldmap-panel
           grafana-piechart-panel
         ];
@@ -453,10 +463,11 @@ in
           let
             mkSource = name: {
               inherit name;
-              type = "elasticsearch";
+              type = "grafana-opensearch-datasource";
               access = "proxy";
               url = "http://localhost:9200";
               jsonData = {
+                inherit (config.services.opensearch.package) version;
                 timeField = "date_range";
               };
             };
@@ -476,7 +487,7 @@ in
 
     services.parsedmarc.settings = lib.mkMerge [
       (lib.mkIf cfg.provision.opensearch {
-        elasticsearch = {
+        opensearch = {
           hosts = [ "http://localhost:9200" ];
           ssl = false;
         };

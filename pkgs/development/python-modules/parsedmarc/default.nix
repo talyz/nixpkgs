@@ -2,7 +2,6 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
-  fetchurl,
 
   # build-system
   hatchling,
@@ -26,7 +25,7 @@
   kafka-python-ng,
   lxml,
   mailsuite,
-  msgraph-core,
+  msgraph-sdk,
   nixosTests,
   opensearch-py,
   publicsuffixlist,
@@ -38,30 +37,33 @@
   xmltodict,
 
   # test
-  unittestCheckHook,
+  pytestCheckHook,
 }:
 
-let
-  dashboard = fetchurl {
-    url = "https://raw.githubusercontent.com/domainaware/parsedmarc/77331b55c54cb3269205295bd57d0ab680638964/grafana/Grafana-DMARC_Reports.json";
-    sha256 = "0wbihyqbb4ndjg79qs8088zgrcg88km8khjhv2474y7nzjzkf43i";
-  };
-in
 buildPythonPackage rec {
   pname = "parsedmarc";
-  version = "9.6.0";
+  version = "11.0.2";
   pyproject = true;
+
+  outputs = [ "out" "dashboard" ];
 
   src = fetchFromGitHub {
     owner = "domainaware";
     repo = "parsedmarc";
     tag = version;
-    hash = "sha256-ez7QMFsSvJzxhfCPA4G6oGQhqAzcgKBTJMiMogIJvNg=";
+    hash = "sha256-e7AU09oMV5G56mQXKSYlMVrZ7is5zsa2hmj/770sWig=";
   };
 
   postPatch = ''
     substituteInPlace pyproject.toml \
       --replace-fail 'requires_python = ">=3.10,<3.15"' ""
+
+    substituteInPlace dashboards/grafana/Grafana-DMARC_Reports.json \
+      --replace-fail elasticsearch grafana-opensearch-datasource \
+      --replace-fail Elasticsearch OpenSearch
+
+    mkdir $dashboard
+    cp dashboards/grafana/Grafana-DMARC_Reports.json $dashboard/DMARC_Reports.json
   '';
 
   build-system = [
@@ -92,7 +94,7 @@ buildPythonPackage rec {
     kafka-python-ng
     lxml
     mailsuite
-    msgraph-core
+    msgraph-sdk
     opensearch-py
     publicsuffixlist
     pygelf
@@ -104,13 +106,24 @@ buildPythonPackage rec {
   ];
 
   nativeCheckInputs = [
-    unittestCheckHook
+    pytestCheckHook
+  ];
+
+  disabledTests = [
+    # DNS tests
+    "test_general_dns_settings_with_defaults"
+    "testErrorRaisedAfterRetriesExhausted"
+    "testTransientErrorIsRetried"
+    "test_doh_query_returns_answers_through_a_shared_httpx_client"
+    "test_dot_query_returns_answers_and_passes_the_tls_hostname"
+
+    # Tries to set the timezone
+    "testWithoutAssumeUtcNaiveIsLocal"
   ];
 
   pythonImportsCheck = [ "parsedmarc" ];
 
   passthru = {
-    inherit dashboard;
     tests = nixosTests.parsedmarc;
   };
 
@@ -121,7 +134,5 @@ buildPythonPackage rec {
     license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [ talyz ];
     mainProgram = "parsedmarc";
-    # https://github.com/domainaware/parsedmarc/issues/464
-    broken = lib.versionAtLeast msgraph-core.version "1.0.0";
   };
 }

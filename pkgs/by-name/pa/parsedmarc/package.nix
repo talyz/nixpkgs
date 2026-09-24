@@ -6,38 +6,38 @@
 let
   python = python3.override {
     self = python;
-    packageOverrides = self: super: {
-      # https://github.com/domainaware/parsedmarc/issues/464
-      msgraph-core = super.msgraph-core.overridePythonAttrs (old: rec {
-        version = "0.2.2";
+    # packageOverrides = self: super: {
+    #   # https://github.com/domainaware/parsedmarc/issues/464
+    #   msgraph-core = super.msgraph-core.overridePythonAttrs (old: rec {
+    #     version = "0.2.2";
 
-        src = fetchFromGitHub {
-          owner = "microsoftgraph";
-          repo = "msgraph-sdk-python-core";
-          rev = "v${version}";
-          hash = "sha256-eRRlG3GJX3WeKTNJVWgNTTHY56qiUGOlxtvEZ2xObLA=";
-        };
+    #     src = fetchFromGitHub {
+    #       owner = "microsoftgraph";
+    #       repo = "msgraph-sdk-python-core";
+    #       rev = "v${version}";
+    #       hash = "sha256-eRRlG3GJX3WeKTNJVWgNTTHY56qiUGOlxtvEZ2xObLA=";
+    #     };
 
-        nativeBuildInputs = with self; [
-          flit-core
-        ];
+    #     nativeBuildInputs = with self; [
+    #       flit-core
+    #     ];
 
-        propagatedBuildInputs = with self; [
-          requests
-        ];
+    #     propagatedBuildInputs = with self; [
+    #       requests
+    #     ];
 
-        nativeCheckInputs = with self; [
-          pytestCheckHook
-          responses
-        ];
+    #     nativeCheckInputs = with self; [
+    #       pytestCheckHook
+    #       responses
+    #     ];
 
-        disabledTestPaths = [
-          "tests/integration"
-        ];
+    #     disabledTestPaths = [
+    #       "tests/integration"
+    #     ];
 
-        pythonImportsCheck = [ "msgraph.core" ];
-      });
-    };
+    #     pythonImportsCheck = [ "msgraph.core" ];
+    #   });
+    # };
   };
 in
 with python.pkgs;

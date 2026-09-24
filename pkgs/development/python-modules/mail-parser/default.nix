@@ -4,33 +4,37 @@
   python,
   glibcLocales,
   fetchFromGitHub,
+  extract-msg,
   pytest-cov-stub,
+  pytest-mock,
+  pytest-order,
   pytestCheckHook,
-  setuptools,
+  hatchling,
   six,
 }:
 
 buildPythonPackage rec {
   pname = "mail-parser";
-  version = "4.1.4";
+  version = "4.6.5";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "SpamScope";
     repo = "mail-parser";
     tag = version;
-    hash = "sha256-wwLUD/k26utugK/Yx9eXYEdSOvrk0Cy6RkXGDnzZ+fE=";
+    hash = "sha256-tN0QVdiyina1PZqsuYBFW/GgD2pFkpKcvqcqKEEtHnI=";
   };
 
   env.LC_ALL = "en_US.utf-8";
 
   nativeBuildInputs = [ glibcLocales ];
 
-  build-system = [ setuptools ];
+  build-system = [ hatchling ];
 
   pythonRemoveDeps = [ "ipaddress" ];
 
   dependencies = [
+    extract-msg
     six
   ];
 
@@ -38,6 +42,8 @@ buildPythonPackage rec {
 
   nativeCheckInputs = [
     pytest-cov-stub
+    pytest-mock
+    pytest-order
     pytestCheckHook
   ];
 

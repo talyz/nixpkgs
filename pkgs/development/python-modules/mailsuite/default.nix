@@ -9,19 +9,24 @@
   imapclient,
   mail-parser,
   publicsuffix2,
+  authres,
+  cryptography,
+  dkimpy,
 }:
 
 buildPythonPackage rec {
   pname = "mailsuite";
-  version = "1.11.2";
+  version = "2.3.2";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-ilcOH27lVKhh/xFO/dkWZkwtx6wPYrKTWR3n1xqoUdk=";
+    hash = "sha256-/0FdJhm+uu93v9uyZIZW865QTmXpn+jn3zwyAc7Owdo=";
   };
 
-  pythonRelaxDeps = [ "mail-parser" ];
+  pythonRelaxDeps = [
+    "cryptography"
+  ];
 
   build-system = [ hatchling ];
 
@@ -32,6 +37,9 @@ buildPythonPackage rec {
     mail-parser
     imapclient
     publicsuffix2
+    authres
+    cryptography
+    dkimpy
   ];
 
   pythonImportsCheck = [ "mailsuite" ];
