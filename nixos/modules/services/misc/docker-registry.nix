@@ -1,11 +1,14 @@
 {
   config,
   lib,
+  utils,
   pkgs,
   ...
 }:
 let
   cfg = config.services.dockerRegistry;
+
+  yaml = pkgs.formats.yaml { };
 
   blobCache = if cfg.enableRedisCache then "redis" else "inmemory";
 
@@ -27,8 +30,6 @@ let
       threshold = 3;
     };
   };
-
-  configFile = cfg.configFile;
 in
 {
   options.services.dockerRegistry = {
@@ -88,27 +89,41 @@ in
     extraConfig = lib.mkOption {
       description = ''
         Docker extra registry configuration.
+
+        Options containing secret data should be set to an attribute
+        set containing the attribute `_secret` - a string pointing to
+        a file containing the value the option should be set to. See
+        the example to get a better picture of this: in the resulting
+        {file}`docker-registry-config.yml` file, the
+        `storage.s3.secretkey` key will be set to the contents of the
+        {file}`/run/keys/aws_access_key` file.
       '';
       example = lib.literalExpression ''
         {
           log.level = "debug";
+
+          # Requires `services.dockerRegistry.storagePath = null`.
+          storage.s3 = {
+            accesskey = "AKIXXXXXXXXXXXXXXXXX";
+            secretkey = { _secret = "/run/keys/aws_access_key"; };
+            region = "eu-north-1";
+            bucket = "my-docker-registry";
+            secure = true;
+          };
         }
       '';
       default = { };
-      type = lib.types.attrs;
+      type = yaml.type;
     };
 
     configFile = lib.mkOption {
-      default = pkgs.writeText "docker-registry-config.yml" (
-        builtins.toJSON (lib.recursiveUpdate registryConfig cfg.extraConfig)
-      );
-      defaultText = lib.literalExpression ''pkgs.writeText "docker-registry-config.yml" "# my custom docker-registry-config.yml ..."'';
+      default = null;
       description = ''
         Path to CNCF distribution config file.
 
         Setting this option will override any configuration applied by the extraConfig option.
       '';
-      type = lib.types.path;
+      type = lib.types.nullOr lib.types.path;
     };
 
     enableGarbageCollect = lib.mkEnableOption "garbage collect";
@@ -147,10 +162,25 @@ in
       after = [ "network.target" ];
 
       serviceConfig = {
-        ExecStart = "${lib.getExe cfg.package} serve ${configFile}";
         User = "docker-registry";
         WorkingDirectory = cfg.storagePath;
         AmbientCapabilities = lib.mkIf (cfg.port < 1024) "cap_net_bind_service";
+        RuntimeDirectory = "docker-registry";
+        RuntimeDirectoryMode = "0700";
+        ExecStartPre =
+          let
+            preStart =
+              if cfg.configFile != null then
+                ''
+                  cp ${cfg.configFile} /run/docker-registry/docker-registry-config.yml
+                ''
+              else
+                utils.genJqSecretsReplacementSnippet
+                  (lib.recursiveUpdate registryConfig cfg.extraConfig)
+                  "/run/docker-registry/docker-registry-config.yml";
+          in
+            "+${pkgs.writeShellScript "docker-registry-pre-start" preStart}";
+        ExecStart = "${lib.getExe cfg.package} serve /run/docker-registry/docker-registry-config.yml";
       };
     };
 
@@ -163,7 +193,7 @@ in
       serviceConfig.Type = "oneshot";
 
       script = ''
-        ${cfg.package}/bin/registry garbage-collect ${configFile}
+        ${cfg.package}/bin/registry garbage-collect /run/docker-registry/docker-registry-config.yml
         /run/current-system/systemd/bin/systemctl restart docker-registry.service
       '';
 
