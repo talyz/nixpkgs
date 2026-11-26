@@ -1281,6 +1281,10 @@ in
       unixSocketPerm = mkDefault 770;
     };
 
+    services.gitlab.workhorse.config = {
+      redis.URL = mkDefault cfg.redisUrl;
+    };
+
     # We use postgres as the main data store.
     services.postgresql = optionalAttrs databaseActuallyCreateLocally {
       enable = true;
@@ -1858,6 +1862,7 @@ in
           + "-listenAddr /run/gitlab/gitlab-workhorse.socket "
           + "-authSocket ${gitlabSocket} "
           + "-documentRoot ${cfg.packages.gitlab}/share/gitlab/public "
+          + "-apiCiLongPollingDuration 50s "
           + "-config ${cfg.statePath}/config/gitlab-workhorse.toml "
           + "-secretPath ${cfg.statePath}/.gitlab_workhorse_secret";
       };
