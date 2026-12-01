@@ -738,7 +738,9 @@ in
           {file}`/var/keys/auth-secret` files respectively.
         '';
 
-        type = types.submodule {
+        type = types.submodule (
+          { config, ... }:
+          {
           freeformType =
             with types;
             attrsOf (
@@ -838,8 +840,27 @@ in
                 The directory where pages are stored.
               '';
             };
+
+            auth-redirect-uri = mkOption {
+              type = with types; nullOr str;
+              default =
+                if config.pages-domain != null then
+                  "https://${config.pages-domain}/auth"
+                else
+                  null;
+              defaultText = literalExpression ''
+                if config.services.gitlab.pages.settings.pages-domain != null then
+                  "https://<pages-domain>/auth"
+                else
+                  null
+              '';
+              example = "https://projects.example.com/auth";
+              description = ''
+                Callback URL for authenticating with GitLab.
+              '';
+            };
           };
-        };
+        });
       };
 
       secrets.secretFile = mkOption {
