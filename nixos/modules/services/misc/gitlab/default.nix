@@ -1411,8 +1411,8 @@ in
       optionalAttrs (cfg.registry.enable) (
         lib.mkMerge [
           {
-            wants = [ "gitlab-registry-cert.service" ];
-            after = [ "gitlab-registry-cert.service" ];
+            wants = [ "gitlab-registry-cert.service" "gitlab.service" ];
+            after = [ "gitlab-registry-cert.service" "gitlab.service" ];
           }
           (optionalAttrs enableDatabaseLocally {
             after = [ "postgresql.target" ];
