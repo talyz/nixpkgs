@@ -344,6 +344,10 @@ stdenv.mkDerivation (finalAttrs: {
         echo "Linking $file to /bin"
         test -x "$libexec/$file"
         ln -s "$libexec/$file" $out/bin/$file
+        lowercase=$(echo $file | tr '[:upper:]' '[:lower:]')
+        if ! [[ -e $out/bin/$lowercase ]]; then
+            ln -s "$libexec/$file" $out/bin/$lowercase
+        fi
     done
 
     ${optionalString (extensionPack != null) ''
