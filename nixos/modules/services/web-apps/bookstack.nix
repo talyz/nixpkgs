@@ -24,12 +24,16 @@ let
   env-nonfile-values = lib.filterAttrs (n: v: lib.match ".+_FILE" n == null) cfg.settings;
 
   bookstack-maintenance = pkgs.writeShellScript "bookstack-maintenance.sh" ''
-    set -a
+    set -o errexit -o pipefail -o nounset -o errtrace
+    shopt -s inherit_errexit
+
+    set -o allexport
     ${lib.toShellVars env-nonfile-values}
     ${lib.concatLines (lib.mapAttrsToList (n: v: "${n}=\"$(< ${v})\"") env-file-values)}
-    set +a
+    set +o allexport
+
     ${artisan} optimize:clear
-    rm ${cfg.dataDir}/cache/*.php
+    rm -f ${cfg.dataDir}/cache/*.php
     ${artisan} package:discover
     ${artisan} migrate --force
     ${artisan} view:cache
