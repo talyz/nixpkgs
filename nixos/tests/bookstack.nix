@@ -19,27 +19,7 @@ in
         APP_KEY_FILE = pkgs.writeText "bookstack-appkey" app-key;
         LOG_CHANNEL = "stdout";
         SITE_OWNER = "mail@example.com";
-        DB_DATABASE = "bookstack";
-        DB_USERNAME = "bookstack";
-        DB_SOCKET = "/run/mysqld/mysqld.sock";
       };
-    };
-
-    services.mysql = {
-      enable = true;
-      package = pkgs.mariadb;
-      settings.mysqld.character-set-server = "utf8mb4";
-      ensureDatabases = [
-        "bookstack"
-      ];
-      ensureUsers = [
-        {
-          name = "bookstack";
-          ensurePermissions = {
-            "bookstack.*" = "ALL PRIVILEGES";
-          };
-        }
-      ];
     };
   };
 

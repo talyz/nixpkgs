@@ -139,12 +139,6 @@ in
     (lib.mkRemovedOptionModule [
       "services"
       "bookstack"
-      "database"
-      "createLocally"
-    ] "Use services.mysql.ensureDatabases and services.mysql.ensureUsers instead.")
-    (lib.mkRemovedOptionModule [
-      "services"
-      "bookstack"
       "mail"
       "host"
     ] "Use services.bookstack.settings.MAIL_HOST instead.")
@@ -240,6 +234,14 @@ in
       type = lib.types.path;
     };
 
+    database = {
+      createLocally = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Create the database and database user locally.";
+      };
+    };
+
     settings = lib.mkOption {
       default = { };
       description = ''
@@ -282,6 +284,21 @@ in
             default = "localhost";
             description = ''
               The IP or hostname which hosts your database.
+            '';
+          };
+          DB_DATABASE = lib.mkOption {
+            type = lib.types.str;
+            default = "bookstack";
+            description = ''
+              The name of the database to connect to.
+            '';
+          };
+          DB_USERNAME = lib.mkOption {
+            type = lib.types.str;
+            default = user;
+            defaultText = lib.literalExpression "services.bookstack.user";
+            description = ''
+              The user name to use when connecting to the database server.
             '';
           };
           DB_PASSWORD_FILE = lib.mkOption {
@@ -372,6 +389,31 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+
+    assertions = [
+      {
+        assertion = cfg.database.createLocally -> cfg.settings.DB_USERNAME == user;
+        message = "services.bookstack.database.user must be set to ${user} when services.bookstack.database.createLocally is enabled.";
+      }
+      {
+        assertion = cfg.database.createLocally -> cfg.settings.DB_PASSWORD_FILE == null;
+        message = "services.bookstack.database.passwordFile cannot be specified when services.bookstack.database.createLocally is enabled.";
+      }
+    ];
+
+    services.mysql = lib.mkIf cfg.database.createLocally {
+      enable = true;
+      package = lib.mkDefault pkgs.mariadb;
+      ensureDatabases = [ cfg.settings.DB_DATABASE ];
+      ensureUsers = [
+        {
+          name = cfg.settings.DB_USERNAME;
+          ensurePermissions = {
+            "${cfg.settings.DB_DATABASE}.*" = "ALL PRIVILEGES";
+          };
+        }
+      ];
+    };
 
     services.phpfpm.pools.bookstack = {
       inherit user group;
