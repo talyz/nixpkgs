@@ -263,14 +263,12 @@ in
         with types;
         attrsOf (
           nullOr (
-            either
-              (oneOf [
-                bool
-                int
-                port
-                path
-                str
-              ])
+            oneOf [
+              bool
+              int
+              port
+              path
+              str
               (submodule {
                 options = {
                   _secret = mkOption {
@@ -286,6 +284,7 @@ in
                   };
                 };
               })
+            ]
           )
         );
       default = { };
