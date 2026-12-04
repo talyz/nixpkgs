@@ -347,8 +347,8 @@ in
       MAIL_DRIVER = mail.driver;
       MAIL_FROM_NAME = mail.from.name;
       MAIL_FROM_ADDR = mail.from.address;
-      MAIL_REPLYTO_NAME = mail.from.name;
-      MAIL_REPLYTO_ADDR = mail.from.address;
+      MAIL_REPLYTO_NAME = mail.replyTo.name;
+      MAIL_REPLYTO_ADDR = mail.replyTo.address;
       MAIL_BACKUP_NOTIFICATION_ADDRESS = mail.backupNotificationAddress;
       MAIL_HOST = mail.host;
       MAIL_PORT = mail.port;
