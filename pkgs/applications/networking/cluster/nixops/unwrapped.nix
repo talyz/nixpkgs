@@ -17,10 +17,10 @@ buildPythonApplication rec {
   pyproject = true;
 
   src = fetchFromGitHub {
-    owner = "NixOS";
+    owner = "talyz";
     repo = "nixops";
-    rev = "08feccb14074c5434f3e483d19a7f7d9bfcdb669";
-    hash = "sha256-yWeF5apQJdChjYVSOyH6LYjJYGa1RL68LRHrSgZ9l8U=";
+    rev = "3d8a5437c40ad6b2f8b3b93b822d9e75d17a993f";
+    hash = "sha256-s51yetLeNGDHN6w9mLAFngEntHLR99wFlBXP92qjVt8=";
   };
 
   postPatch = ''
