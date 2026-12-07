@@ -16,10 +16,10 @@ buildPythonPackage {
   pyproject = true;
 
   src = fetchFromGitHub {
-    owner = "NixOS";
+    owner = "talyz";
     repo = "nixops-aws";
-    rev = "d173b2f14ec767d782ceab45fb22b32fe3b5a1f7";
-    hash = "sha256-ocTtc7POt1bugb9Bki2ew2Eh5uc933GftNw1twoOJsc=";
+    rev = "898383bf903ab1dcdd824e39a3e8101bdb5438aa";
+    hash = "sha256-6zLZf16+Bria81rlOXH/4XU81zoKlSewLljl1lN0gv8=";
   };
 
   postPatch = ''
@@ -37,7 +37,11 @@ buildPythonPackage {
   ];
 
   propagatedBuildInputs = [
-    boto
+    (boto.overridePythonAttrs (
+      _: {
+        patches = [ ./boto-endpoints.patch ];
+      }
+    ))
     boto3
     nixos-modules-contrib
     typing-extensions

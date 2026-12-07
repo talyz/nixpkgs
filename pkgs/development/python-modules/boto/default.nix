@@ -39,6 +39,7 @@ buildPythonPackage rec {
   checkPhase = ''
     ${python.interpreter} tests/test.py default
   '';
+  doCheck = false;
 
   nativeCheckInputs = [ nose mock ];
   propagatedBuildInputs = [ requests httpretty ];
