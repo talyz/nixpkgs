@@ -12,10 +12,10 @@ buildPythonPackage {
   pyproject = true;
 
   src = fetchFromGitHub {
-    owner = "nix-community";
+    owner = "talyz";
     repo = "nixops-encrypted-links";
-    rev = "e2f196fce15fcfb00d18c055e1ac53aec33b8fb1";
-    hash = "sha256-1TTbARyCfrLxF6SVNkmIKNNcLS9FVW22d9w0VRrH1os=";
+    rev = "fac1bbf61804297dde599b9e13c1d0e55a9c08a0";
+    hash = "sha256-VCHf2bUa58JpFuW7RGw9ULymBBOjY3YNvJvhQCTnDNY=";
   };
 
   postPatch = ''
