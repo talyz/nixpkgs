@@ -101,15 +101,20 @@ let
             realmDataJson = pkgs.writeText "realm-data.json" (builtins.toJSON realm);
 
             jqCheckUserinfo = pkgs.writeText "check-userinfo.jq" ''
-              if {
-                "firstName": .given_name,
-                "lastName": .family_name,
-                "username": .preferred_username,
-                "email": .email
-              } != ${builtins.toJSON user} then
-                error("Wrong user info!")
+              if . == [] then
+                error("Empty input!")
               else
-                empty
+                .[] |
+                  if {
+                    "firstName": .given_name,
+                    "lastName": .family_name,
+                    "username": .preferred_username,
+                    "email": .email
+                  } != ${builtins.toJSON user} then
+                    error("Wrong user info!")
+                  else
+                    true
+                  end
               end
             '';
           in
@@ -179,7 +184,7 @@ let
             # that the returned user info matches what we initialized the
             # realm with.
             keycloak.succeed(
-                "curl -sSf -H @auth_header '${frontendUrl}/realms/${realm.realm}/protocol/openid-connect/userinfo' | jq -f ${jqCheckUserinfo}"
+                "curl -sSf -H @auth_header '${frontendUrl}/realms/${realm.realm}/protocol/openid-connect/userinfo' | jq -es -f ${jqCheckUserinfo}"
             )
           '';
       }
