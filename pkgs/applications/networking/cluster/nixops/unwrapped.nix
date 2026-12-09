@@ -19,9 +19,11 @@ buildPythonApplication rec {
   src = fetchFromGitHub {
     owner = "talyz";
     repo = "nixops";
-    rev = "3d8a5437c40ad6b2f8b3b93b822d9e75d17a993f";
-    hash = "sha256-s51yetLeNGDHN6w9mLAFngEntHLR99wFlBXP92qjVt8=";
+    rev = "9d4ab43fa0c6e7a12b7c856c48a45d2bd6e24e1b";
+    hash = "sha256-tuJ447sjwxPwcsEGsKnqRMhLWTGH6xPkR4e3LE/8S8Y=";
   };
+
+  # src = ./nixops;
 
   postPatch = ''
     substituteInPlace nixops/args.py --replace "@version@" "${version}-pre-${lib.substring 0 7 src.rev or "dirty"}"
